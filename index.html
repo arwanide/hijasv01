@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIJAS - Game Sambung Hijaiyah</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 40%, #A1C4FD 100%);
+            background-size: 200% 200%;
+            animation: gradientBG 10s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 95%;
+            max-width: 600px;
+            height: 90vh;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER & KREDIT PEMBUAT */
+        .header {
+            text-align: center;
+            padding: 20px 0 15px 0;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 30px 30px 0 0;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        .header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px #c0392b;
+            margin: 0;
+        }
+        .author-text {
+            font-size: 0.9rem;
+            color: #ffeaa7;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        .screen.active { display: flex; }
+
+        /* KOTAK INPUT NAMA */
+        .name-input {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+            border: 3px solid #ff9f43;
+            border-radius: 50px;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+            margin-bottom: 25px;
+            outline: none;
+            color: #2c3e50;
+            transition: all 0.3s;
+        }
+        .name-input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.4);
+        }
+        .name-input::placeholder {
+            color: #b2bec3;
+            font-weight: normal;
+        }
+
+        .btn {
+            background: #4cd137;
+            color: white;
+            font-size: 1.2rem;
+            font-family: 'Fredoka One', cursive;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #44bd32, 0 10px 15px rgba(0,0,0,0.2);
+            transition: all 0.1s;
+            margin: 5px;
+        }
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #44bd32;
+        }
+        
+        .btn-blue { background: #00a8ff; box-shadow: 0 6px 0 #0097e6; }
+        .btn-blue:active { box-shadow: 0 0px 0 #0097e6; }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            width: 100%;
+            max-width: 320px;
+            margin: 15px 0;
+        }
+        .level-btn {
+            background: #ff9f43;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 5px 0 #ee5253;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .level-btn:active { transform: translateY(5px); box-shadow: none; }
+        .level-btn.locked {
+            background: #c8d6e5;
+            box-shadow: 0 5px 0 #8395a7;
+            cursor: not-allowed;
+            color: #576574;
+        }
+
+        .status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            padding: 0 5px;
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .progress-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #dfe6e9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #636e72;
+            font-size: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .progress-dot.active { border: 3px solid #0984e3; transform: scale(1.1); }
+        .progress-dot.correct { background-color: #00b894; color: white; box-shadow: 0 2px 5px rgba(0,184,148,0.5); border: none; }
+        .progress-dot.wrong { background-color: #d63031; color: white; box-shadow: 0 2px 5px rgba(214,48,49,0.5); border: none; }
+
+        .question-box {
+            background: #fff200;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 2.8rem;
+            font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+            color: #e15f41;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(225, 95, 65, 0.3);
+            border: 4px dashed #ff9f43;
+            letter-spacing: 5px;
+        }
+        .drop-zone {
+            width: 100%;
+            height: 100px;
+            background: #f1f2f6;
+            border: 4px dashed #a4b0be;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+            color: #2f3542;
+            margin-bottom: 20px;
+            direction: rtl; 
+            transition: all 0.3s;
+        }
+        .drop-zone.drag-over { background: #dff9fb; border-color: #22a6b3; }
+        .drop-zone.correct { background: #badc58; border-color: #6ab04c; color: white; }
+        .drop-zone.wrong { background: #ff7979; border-color: #eb4d4b; color: white; }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 80px;
+            padding-bottom: 20px;
+        }
+        .piece {
+            padding: 5px 15px;
+            font-size: 2.5rem;
+            font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+            background-color: #38ada9;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #079992;
+            transition: transform 0.1s;
+        }
+        .piece:active { transform: translateY(5px); box-shadow: none; }
+        .piece.disabled { opacity: 0.5; pointer-events: none; }
+        
+        .feedback-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            height: 30px;
+            margin-top: 5px;
+        }
+        .instruction { color:#7f8c8d; font-size: 0.9rem; margin-bottom: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- HEADER DENGAN NAMA GAME & KREDIT -->
+        <div class="header">
+            <h1>HIJAS</h1>
+            <p class="author-text">Created by Arwanovski</p>
+        </div>
+
+        <!-- LAYAR MENU UTAMA -->
+        <div id="screen-menu" class="screen active">
+            <h2 style="color:#2c3e50; margin-bottom: 20px;">Yuk Belajar Sambung<br>Huruf Hijaiyah!</h2>
+            
+            <input type="text" id="player-name-input" class="name-input" placeholder="Siapa namamu?" autocomplete="off" maxlength="15" />
+
+            <button class="btn" onclick="startGame()">Mulai Main</button>
+        </div>
+
+        <!-- LAYAR LEVEL -->
+        <div id="screen-levels" class="screen">
+            <h2 style="color:#2c3e50; margin-bottom: 10px;">Pilih Level</h2>
+            <p style="color:#7f8c8d; margin-bottom: 15px; font-size:0.9rem;">Selesaikan level sebelumnya untuk lanjut.</p>
+            <div class="level-grid" id="level-container"></div>
+            <button class="btn btn-blue" style="margin-top:20px;" onclick="goToMenu()">Kembali</button>
+        </div>
+
+        <!-- LAYAR GAME -->
+        <div id="screen-game" class="screen">
+            <div class="status-bar">
+                <span id="level-title">Level 1</span>
+                <span id="score-display">Skor: 0</span>
+            </div>
+
+            <!-- INDIKATOR NOMOR SOAL -->
+            <div class="progress-indicator" id="progress-indicator"></div>
+
+            <p class="instruction">
+                Pilih/seret potongan dengan harakat yang TEPAT dari KANAN ke KIRI!
+            </p>
+
+            <div class="question-box" id="question-text"></div>
+            <div class="drop-zone" id="drop-zone"></div>
+            
+            <div class="options-container" id="options"></div>
+            
+            <div class="feedback-text" id="feedback"></div>
+
+            <button class="btn btn-blue" id="btn-next" onclick="nextQuestion()" style="display:none; margin-top: 10px;">Soal Berikutnya</button>
+        </div>
+
+        <!-- LAYAR HASIL -->
+        <div id="screen-result" class="screen">
+            <h2 style="font-size: 2.2rem; color: #ff9f43; margin-bottom: 5px;" id="result-title">Selesai! 🎉</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 20px; color:#2c3e50;" id="result-desc">Kamu menyelesaikan Level 1.</p>
+            <div style="font-size: 3.5rem; font-weight: bold; color: #4cd137; margin-bottom: 30px;" id="result-score">70</div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-blue" onclick="startLevel(currentLevel)">Ulang Level Ini</button>
+                <button class="btn" onclick="goToLevels()">Menu Level</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEM AUDIO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        document.body.addEventListener('click', () => {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }, {once:true});
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now); osc.stop(now + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(250, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            } else if (type === 'win') {
+                osc.type = 'square';
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    osc.frequency.setValueAtTime(freq, now + (i*0.15));
+                });
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.8);
+                osc.start(now); osc.stop(now + 0.8);
+            }
+        }
+
+        // --- DATA BANK SOAL ---
+        const gameData = [
+            {
+                title: "Level 1: Mengenal Bentuk",
+                questions: [
+                    { l: "بَ + تَ", t: ["بَتَ"], p: ["بَتَ", "ـبَتَ", "تَبَ"] },
+                    { l: "جَ + حَ", t: ["جَحَ"], p: ["جَحَ", "ـجَحَ", "حَجَ"] },
+                    { l: "سَ + مَ", t: ["سَمَ"], p: ["سَمَ", "ـسَمَ", "مَسَ"] },
+                    { l: "صَ + حَ", t: ["صَحَ"], p: ["صَحَ", "ـصَحَ", "حَصَ"] },
+                    { l: "عَ + لَ", t: ["عَلَ"], p: ["عَلَ", "ـعَلَ", "لَعَ"] },
+                    { l: "فَ + قَ", t: ["فَقَ"], p: ["فَقَ", "ـفَقَ", "قَفَ"] },
+                    { l: "كَ + لَ", t: ["كَلَ"], p: ["كَلَ", "ـكَلَ", "لَكَ"] }
+                ]
+            },
+            {
+                title: "Level 2: Sambung 2 Huruf",
+                questions: [
+                    { l: "مَ + نْ", t: ["مَـ", "ـنْ"], p: ["مَـ", "ـنْ", "ـمَ"] },
+                    { l: "لَ + هُ", t: ["لَـ", "ـهُ"], p: ["لَـ", "ـهُ", "هُـ"] },
+                    { l: "عَ + نْ", t: ["عَـ", "ـنْ"], p: ["عَـ", "ـنْ", "ـعَ"] },
+                    { l: "فِ + يْ", t: ["فِـ", "ـيْ"], p: ["فِـ", "ـيْ", "يْـ"] },
+                    { l: "هَ + لْ", t: ["هَـ", "ـلْ"], p: ["هَـ", "ـلْ", "لْـ"] },
+                    { l: "قَ + دْ", t: ["قَـ", "ـدْ"], p: ["قَـ", "ـدْ", "ـقَ"] },
+                    { l: "بِ + هِ", t: ["بِـ", "ـهِ"], p: ["بِـ", "ـهِ", "ـبِ"] }
+                ]
+            },
+            {
+                title: "Level 3: Sambung 3 Huruf",
+                questions: [
+                    { l: "كَ + تَ + بَ", t: ["كَـ", "ـتَـ", "ـبَ"], p: ["كَـ", "ـتَـ", "ـبَ", "ـكَ", "تَـ"] },
+                    { l: "عَ + لِ + مَ", t: ["عَـ", "ـلِـ", "ـمَ"], p: ["عَـ", "ـلِـ", "ـمَ", "لِـ", "مَـ"] },
+                    { l: "شَ + جَ + رَ", t: ["شَـ", "ـجَـ", "ـرَ"], p: ["شَـ", "ـجَـ", "ـرَ", "ـشَ", "جَـ"] },
+                    { l: "قَ + لَ + مَ", t: ["قَـ", "ـلَـ", "ـمَ"], p: ["قَـ", "ـلَـ", "ـمَ", "لَـ", "مَـ"] },
+                    { l: "سَ + مِ + عَ", t: ["سَـ", "ـمِـ", "ـعَ"], p: ["سَـ", "ـمِـ", "ـعَ", "ـسَ", "مِـ"] },
+                    { l: "بَ + صَ + رَ", t: ["بَـ", "ـصَـ", "ـرَ"], p: ["بَـ", "ـصَـ", "ـرَ", "صَـ", "ـبَ"] },
+                    { l: "حَ + سَ + نَ", t: ["حَـ", "ـسَـ", "ـنَ"], p: ["حَـ", "ـسَـ", "ـنَ", "سَـ", "نَـ"] }
+                ]
+            },
+            {
+                title: "Level 4: Sambung 4 Huruf",
+                questions: [
+                    { l: "مَ + سْ + جِ + دُ", t: ["مَـ", "ـسْـ", "ـجِـ", "ـدُ"], p: ["مَـ", "ـسْـ", "ـجِـ", "ـدُ", "سْـ", "جِـ"] },
+                    { l: "مَ + كْ + تَ + بُ", t: ["مَـ", "ـكْـ", "ـتَـ", "ـبُ"], p: ["مَـ", "ـكْـ", "ـتَـ", "ـبُ", "كْـ", "تَـ"] },
+                    { l: "يَ + عْ + لَ + مُ", t: ["يَـ", "ـعْـ", "ـلَـ", "ـمُ"], p: ["يَـ", "ـعْـ", "ـلَـ", "ـمُ", "عْـ", "لَـ"] },
+                    { l: "تَ + عْ + بُ + دُ", t: ["تَـ", "ـعْـ", "ـبُـ", "ـدُ"], p: ["تَـ", "ـعْـ", "ـبُـ", "ـدُ", "عْـ", "بُـ"] },
+                    { l: "يَ + سْ + مَ + عُ", t: ["يَـ", "ـسْـ", "ـمَـ", "ـعُ"], p: ["يَـ", "ـسْـ", "ـمَـ", "ـعُ", "سْـ", "مَـ"] },
+                    { l: "مَ + جْ + لِ + سُ", t: ["مَـ", "ـجْـ", "ـلِـ", "ـسُ"], p: ["مَـ", "ـجْـ", "ـلِـ", "ـسُ", "جْـ", "لِـ"] },
+                    { l: "يَ + شْ + كُ + رُ", t: ["يَـ", "ـشْـ", "ـكُـ", "ـرُ"], p: ["يَـ", "ـشْـ", "ـكُـ", "ـرُ", "شْـ", "كُـ"] }
+                ]
+            },
+            {
+                title: "Level 5: Sambung 5 Huruf",
+                questions: [
+                    { l: "يَ + سْ + تَ + عْ + مِ", t: ["يَـ", "ـسْـ", "ـتَـ", "ـعْـ", "ـمِ"], p: ["يَـ", "ـسْـ", "ـتَـ", "ـعْـ", "ـمِ", "سْـ", "تَـ"] },
+                    { l: "فَ + يَ + عْ + لَ + مُ", t: ["فَـ", "ـيَـ", "ـعْـ", "ـلَـ", "ـمُ"], p: ["فَـ", "ـيَـ", "ـعْـ", "ـلَـ", "ـمُ", "يَـ", "لَـ"] },
+                    { l: "لِ + يَ + جْ + مَ + عَ", t: ["لِـ", "ـيَـ", "ـجْـ", "ـمَـ", "ـعَ"], p: ["لِـ", "ـيَـ", "ـجْـ", "ـمَـ", "ـعَ", "يَـ", "مَـ"] },
+                    { l: "مُ + سْ + تَ + قِ + يْ", t: ["مُـ", "ـسْـ", "ـتَـ", "ـقِـ", "ـيْ"], p: ["مُـ", "ـسْـ", "ـتَـ", "ـقِـ", "ـيْ", "سْـ", "قِـ"] },
+                    { l: "يَ + سْ + تَ + بِ + دُ", t: ["يَـ", "ـسْـ", "ـتَـ", "ـبِـ", "ـدُ"], p: ["يَـ", "ـسْـ", "ـتَـ", "ـبِـ", "ـدُ", "سْـ", "بِـ"] },
+                    { l: "يَ + سْ + تَ + عْ + جِ", t: ["يَـ", "ـسْـ", "ـتَـ", "ـعْـ", "ـجِ"], p: ["يَـ", "ـسْـ", "ـتَـ", "ـعْـ", "ـجِ", "سْـ", "عْـ"] },
+                    { l: "لِ + يَ + سْ + تَ + خْ", t: ["لِـ", "ـيَـ", "ـسْـ", "ـتَـ", "ـخْ"], p: ["لِـ", "ـيَـ", "ـسْـ", "ـتَـ", "ـخْ", "يَـ", "تَـ"] }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let unlockedLevel = parseInt(localStorage.getItem('hijaz_unlocked')) || 0;
+        let currentQIndex = 0;
+        let currentScore = 0;
+        let playerName = "Sobat"; 
+        
+        let questionStatusHistory = []; 
+        let currentAnswerArray = []; 
+        let expectedCount = 0;
+        let isAnswering = false;
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            const inputVal = document.getElementById('player-name-input').value.trim();
+            if (inputVal !== "") {
+                playerName = inputVal;
+            }
+            goToLevels();
+        }
+
+        function goToMenu() { switchScreen('screen-menu'); }
+        
+        function goToLevels() {
+            const container = document.getElementById('level-container');
+            container.innerHTML = "";
+            gameData.forEach((lvl, index) => {
+                const btn = document.createElement('button');
+                btn.className = `level-btn ${index > unlockedLevel ? 'locked' : ''}`;
+                btn.innerHTML = `<span>${lvl.title}</span> <span>${index <= unlockedLevel ? '🔓' : '🔒'}</span>`;
+                if (index <= unlockedLevel) btn.onclick = () => startLevel(index);
+                container.appendChild(btn);
+            });
+            switchScreen('screen-levels');
+        }
+
+        function startLevel(lvlIndex) {
+            currentLevel = lvlIndex;
+            currentQIndex = 0;
+            currentScore = 0;
+            questionStatusHistory = Array(7).fill('unanswered');
+            document.getElementById('level-title').textContent = `Level ${lvlIndex + 1}`;
+            switchScreen('screen-game');
+            loadQuestion();
+        }
+
+        function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+        function renderProgress() {
+            const container = document.getElementById('progress-indicator');
+            container.innerHTML = ""; 
+            
+            for (let i = 0; i < 7; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                dot.textContent = i + 1; 
+                
+                if (questionStatusHistory[i] === 'correct') {
+                    dot.classList.add('correct');
+                } else if (questionStatusHistory[i] === 'wrong') {
+                    dot.classList.add('wrong');
+                }
+
+                if (i === currentQIndex) {
+                    dot.classList.add('active');
+                }
+                
+                container.appendChild(dot);
+            }
+        }
+
+        function loadQuestion() {
+            isAnswering = false;
+            currentAnswerArray = []; 
+            
+            renderProgress();
+            document.getElementById('btn-next').style.display = "none";
+            
+            const lvl = gameData[currentLevel];
+            const q = lvl.questions[currentQIndex];
+            expectedCount = q.t.length;
+            
+            document.getElementById('drop-zone').innerHTML = ""; 
+            document.getElementById('drop-zone').className = "drop-zone";
+            document.getElementById('feedback').textContent = "";
+            document.getElementById('score-display').textContent = `Skor: ${currentScore}`;
+            document.getElementById('question-text').textContent = q.l;
+            
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = "";
+            
+            const shuffledPieces = shuffle([...q.p]);
+            shuffledPieces.forEach((txt, idx) => {
+                const piece = document.createElement('div');
+                piece.className = 'piece';
+                piece.textContent = txt;
+                piece.id = `p-${idx}`;
+                piece.draggable = true;
+                
+                piece.addEventListener('dragstart', (e) => {
+                    if(isAnswering) return;
+                    e.dataTransfer.setData('text/plain', txt);
+                    e.dataTransfer.setData('id', piece.id);
+                });
+                piece.addEventListener('click', () => processDrop(txt, piece.id));
+                optionsEl.appendChild(piece);
+            });
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            processDrop(e.dataTransfer.getData('text/plain'), e.dataTransfer.getData('id'));
+        });
+
+        function processDrop(text, id) {
+            if (isAnswering) return;
+            if (currentAnswerArray.length >= expectedCount) return;
+
+            const el = document.getElementById(id);
+            if (!el || el.classList.contains('disabled')) return;
+
+            el.classList.add('disabled');
+            currentAnswerArray.push(text);
+            
+            const span = document.createElement('span');
+            span.textContent = text;
+            dropZone.appendChild(span);
+
+            if (currentAnswerArray.length === expectedCount) {
+                isAnswering = true; 
+                checkAnswer();
+            }
+        }
+
+        function checkAnswer() {
+            const targetArray = gameData[currentLevel].questions[currentQIndex].t;
+            let isCorrect = true;
+            for (let i = 0; i < targetArray.length; i++) {
+                if (currentAnswerArray[i] !== targetArray[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            const feedback = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                playSound('correct');
+                currentScore += 10;
+                document.getElementById('score-display').textContent = `Skor: ${currentScore}`;
+                dropZone.className = "drop-zone correct";
+                feedback.style.color = "#4cd137";
+                feedback.textContent = "✅ Benar! Posisi & Bentuk Tepat.";
+                questionStatusHistory[currentQIndex] = 'correct'; 
+            } else {
+                playSound('wrong');
+                dropZone.className = "drop-zone wrong";
+                feedback.style.color = "#e84118";
+                feedback.textContent = "❌ Posisi/Bentuk huruf keliru!";
+                questionStatusHistory[currentQIndex] = 'wrong'; 
+            }
+
+            renderProgress();
+
+            const btnNext = document.getElementById('btn-next');
+            btnNext.style.display = "inline-block";
+            if(currentQIndex === 6) {
+                btnNext.textContent = "Selesaikan Level";
+            } else {
+                btnNext.textContent = "Soal Berikutnya ➡️";
+            }
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < 7) {
+                loadQuestion();
+            } else {
+                endLevel();
+            }
+        }
+
+        function endLevel() {
+            playSound('win');
+            
+            if (currentLevel === unlockedLevel && unlockedLevel < 4) {
+                unlockedLevel++;
+                localStorage.setItem('hijaz_unlocked', unlockedLevel);
+            }
+
+            if (currentScore === 70) {
+                document.getElementById('result-title').textContent = `Sempurna, ${playerName}! 🌟`;
+            } else {
+                document.getElementById('result-title').textContent = `Selesai, ${playerName}! 🎉`;
+            }
+            
+            document.getElementById('result-desc').textContent = `Kamu telah menyelesaikan Level ${currentLevel + 1}.`;
+            document.getElementById('result-score').textContent = currentScore;
+            
+            switchScreen('screen-result');
+        }
+    </script>
+</body>
+</html>
